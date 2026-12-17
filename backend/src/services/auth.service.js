@@ -39,6 +39,10 @@ export const register = async ({ name, email, password }) => {
         email,
         password: hashedPassword,
         role: "STUDENT",
+
+        learnerProfile: {
+          create: {},
+        },
       },
       select: safeUserSelect,
     });

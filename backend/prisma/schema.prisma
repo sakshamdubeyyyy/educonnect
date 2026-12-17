@@ -51,6 +51,13 @@ model User {
   attempts        QuizAttempt[]
   refreshSessions RefreshSession[]
 
+  learnerProfile     LearnerProfile?
+  discussionPosts    DiscussionPost[]    @relation("DiscussionPostAuthor")
+  discussionComments DiscussionComment[] @relation("DiscussionCommentAuthor")
+  postLikes          PostLike[]
+  following          Follow[]            @relation("UserFollowing")
+  followers          Follow[]            @relation("UserFollowers")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -69,9 +76,10 @@ model Course {
   instructorId String
   instructor   User   @relation(fields: [instructorId], references: [id])
 
-  lessons     Lesson[]
-  quizzes     Quiz[]
-  enrollments Enrollment[]
+  lessons         Lesson[]
+  quizzes         Quiz[]
+  enrollments     Enrollment[]
+  discussionPosts DiscussionPost[]
 
   publishedAt DateTime?
   archivedAt  DateTime?
@@ -207,4 +215,90 @@ model RefreshSession {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model LearnerProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  headline    String? @db.VarChar(120)
+  bio         String? @db.VarChar(1000)
+  avatarUrl   String?
+  location    String? @db.VarChar(100)
+  website     String?
+  githubUrl   String?
+  linkedinUrl String?
+
+  interests String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DiscussionPost {
+  id       String  @id @default(cuid())
+  authorId String
+  courseId String?
+
+  title   String @db.VarChar(200)
+  content String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User    @relation("DiscussionPostAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  course Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  comments DiscussionComment[]
+  likes    PostLike[]
+
+  @@index([authorId, createdAt])
+  @@index([courseId, createdAt])
+  @@index([createdAt])
+}
+
+model DiscussionComment {
+  id       String @id @default(cuid())
+  postId   String
+  authorId String
+
+  content String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post   DiscussionPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User           @relation("DiscussionCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@index([authorId])
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post DiscussionPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model Follow {
+  id          String @id @default(cuid())
+  followerId  String
+  followingId String
+
+  createdAt DateTime @default(now())
+
+  follower  User @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
 }
