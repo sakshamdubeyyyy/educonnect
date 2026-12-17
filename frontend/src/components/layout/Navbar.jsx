@@ -1,9 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
-
 import { Menu, ChevronRight, LayoutDashboard } from "lucide-react";
-
 import ThemeToggle from "../ui/ThemeToggle";
-
 import { useAuth } from "../../hooks/useAuth";
 import { getInitials } from "../../lib/utils";
 

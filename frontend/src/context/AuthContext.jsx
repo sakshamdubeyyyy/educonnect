@@ -1,12 +1,12 @@
 import { createContext, useState, useEffect } from "react";
-
 import { loginUser, logoutUser, getCurrentUser } from "../api/auth.api";
-
 import {
   setAccessToken,
   clearAccessToken,
   refreshAccessToken,
 } from "../api/axios";
+
+import apolloClient from "../graphql/apolloClient";
 
 export const AuthContext = createContext(null);
 
@@ -30,6 +30,8 @@ export const AuthProvider = ({ children }) => {
         if (active) {
           clearAccessToken();
           setUser(null);
+
+          await apolloClient.clearStore();
         }
       } finally {
         if (active) {
@@ -41,6 +43,10 @@ export const AuthProvider = ({ children }) => {
     const handleExpired = () => {
       clearAccessToken();
       setUser(null);
+
+      apolloClient.clearStore().catch((error) => {
+        console.error("Failed to clear Apollo cache:", error);
+      });
     };
 
     window.addEventListener("auth:expired", handleExpired);
@@ -57,6 +63,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (credentials) => {
     const data = await loginUser(credentials);
 
+    // Remove any cached data from a previous session
+    await apolloClient.clearStore();
+
     setAccessToken(data.accessToken);
     setUser(data.user);
 
@@ -64,10 +73,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await logoutUser();
+    try {
+      await logoutUser();
+    } finally {
+      // Clear authentication state
+      clearAccessToken();
+      setUser(null);
 
-    clearAccessToken();
-    setUser(null);
+      // Clear cached GraphQL data
+      await apolloClient.clearStore();
+    }
   };
 
   return (

@@ -41,6 +41,11 @@ import TakeQuiz from "./pages/student/quizzes/TakeQuiz";
 import QuizResult from "./pages/student/quizzes/QuizResult";
 import QuizAttempts from "./pages/student/quizzes/QuizAttempts";
 
+// Profile
+import MyProfile from "./pages/profile/MyProfile";
+import LearnerProfile from "./pages/profile/LearnerProfile";
+import EditProfile from "./pages/profile/EditProfile";
+
 import { useAuth } from "./hooks/useAuth";
 
 function HomeRedirect() {
@@ -193,6 +198,12 @@ export default function App() {
                   path="/student/quiz-results/:attemptId"
                   element={<QuizResult />}
                 />
+
+                {/* Learner profile routes */}
+
+                <Route path="/profile" element={<MyProfile />} />
+
+                <Route path="/profile/edit" element={<EditProfile />} />
               </Route>
 
               {/* Shared routes */}
@@ -203,6 +214,10 @@ export default function App() {
                 <Route path="/courses" element={<CourseCatalog />} />
 
                 <Route path="/courses/:id" element={<CourseDetails />} />
+
+                {/* View another learner's profile */}
+
+                <Route path="/learners/:userId" element={<LearnerProfile />} />
               </Route>
 
               <Route path="/unauthorized" element={<Unauthorized />} />

@@ -15,14 +15,22 @@ export const publicApi = axios.create(config);
 let accessToken = null;
 let refreshPromise = null;
 
+// Get current access token
+export const getAccessToken = () => {
+  return accessToken;
+};
+
+// Set access token
 export const setAccessToken = (token) => {
   accessToken = token;
 };
 
+// Clear access token
 export const clearAccessToken = () => {
   accessToken = null;
 };
 
+// Refresh access token
 export const refreshAccessToken = async () => {
   if (!refreshPromise) {
     refreshPromise = publicApi
@@ -42,6 +50,7 @@ export const refreshAccessToken = async () => {
   return refreshPromise;
 };
 
+// Request interceptor
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
@@ -50,6 +59,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Response interceptor
 api.interceptors.response.use(
   (response) => response,
 
