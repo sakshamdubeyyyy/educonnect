@@ -4,7 +4,8 @@ import {
   LibraryBig,
   PlusCircle,
   Compass,
-  User
+  User,
+  MessageSquare,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -50,5 +51,10 @@ export const studentNavigation = [
     label: "My Profile",
     path: "/profile",
     icon: User,
+  },
+  {
+    label: "Community",
+    path: "/community",
+    icon: MessageSquare,
   },
 ];

@@ -1,15 +1,19 @@
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+
 import { getLessons, getLessonById } from "../../api/lesson.api";
 import { getCourseProgress, completeLesson } from "../../api/progress.api";
+
 import LessonSidebar from "../../components/lessons/LessonSidebar";
 import LessonContent from "../../components/lessons/LessonContent";
 import CourseQuizzes from "../../components/quizzes/CourseQuizzes";
+import CourseDiscussion from "../../components/community/CourseDiscussion";
 
 export default function CourseLearning() {
   const { courseId } = useParams();
+
   return <LearningWorkspace key={courseId} courseId={courseId} />;
 }
 
@@ -17,6 +21,23 @@ function LearningWorkspace({ courseId }) {
   const reduced = useReducedMotion();
   const [retry, setRetry] = useState(0);
 
+  // URL-based tab navigation
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const activeTab =
+    searchParams.get("tab") === "discussion" ? "discussion" : "lessons";
+
+  function changeTab(tab) {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+
+      next.set("tab", tab);
+
+      return next;
+    });
+  }
+
+  // Lesson and progress state
   const [lessons, setLessons] = useState([]);
   const [activeLessonId, setActiveLessonId] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
@@ -131,6 +152,7 @@ function LearningWorkspace({ courseId }) {
     }
   };
 
+  // Lesson navigation
   const activeIndex = lessons.findIndex(
     (lesson) => lesson.id === activeLessonId,
   );
@@ -147,14 +169,17 @@ function LearningWorkspace({ courseId }) {
     }
   };
 
+  // Course loading state
   if (loading) {
     return <LoadingSpinner message="Loading course..." />;
   }
 
+  // Course error state
   if (error) {
     return (
       <div className="space-y-4 p-6">
         <p className="text-destructive">{error}</p>
+
         <Link to="/student/my-courses" className="text-primary">
           Back to My Courses
         </Link>
@@ -172,86 +197,136 @@ function LearningWorkspace({ courseId }) {
         Back to My Courses
       </Link>
 
+      {/* Course completion banner */}
+
       {progress?.isCompleted && (
         <div
-          className="rounded-2xl border border-border border-success/30
-                   bg-success/10 p-5 text-success"
+          className="rounded-2xl border border-border
+                     border-success/30 bg-success/10
+                     p-5 text-success"
         >
           Congratulations! You have completed all lessons in this course.
         </div>
       )}
 
-      {/* Course lessons section */}
+      {/* Course tab navigation */}
 
-      {lessons.length === 0 ? (
-        <div className="rounded-2xl border border-border p-8 text-center">
-          No lessons are available in this course yet.
-        </div>
-      ) : (
-        <div
-          className="grid items-start gap-6
-                   xl:grid-cols-[300px_minmax(0,1fr)]"
-        >
-          <LessonSidebar
-            lessons={lessons}
-            activeLessonId={activeLessonId}
-            progress={progress}
-            disabled={completing}
-            onSelectLesson={(lessonId) => {
-              if (!completing) {
-                setActiveLessonId(lessonId);
-              }
-            }}
-          />
+      <nav
+        aria-label="Course sections"
+        className="flex gap-5 border-b border-border"
+      >
+        {[
+          { id: "lessons", label: "Lessons" },
+          { id: "discussion", label: "Discussions" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={activeTab === tab.id}
+            onClick={() => changeTab(tab.id)}
+            className={`border-b-2 px-4 py-3 text-sm
+                        transition-colors duration-200 ${
+                          activeTab === tab.id
+                            ? "border-primary font-semibold text-primary"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
+                        }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-          <div className="space-y-4">
-            {lessonError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-destructive"
-              >
-                {lessonError}
-                {!activeLesson && (
-                  <button
-                    className="ml-3 underline"
-                    onClick={() => setRetry((n) => n + 1)}
+      {/* Lessons tab */}
+
+      {activeTab === "lessons" && (
+        <>
+          {/* Course lessons section */}
+
+          {lessons.length === 0 ? (
+            <div
+              className="rounded-2xl border border-border
+                         p-8 text-center"
+            >
+              No lessons are available in this course yet.
+            </div>
+          ) : (
+            <div
+              className="grid items-start gap-6
+                         xl:grid-cols-[300px_minmax(0,1fr)]"
+            >
+              <LessonSidebar
+                lessons={lessons}
+                activeLessonId={activeLessonId}
+                progress={progress}
+                disabled={completing}
+                onSelectLesson={(lessonId) => {
+                  if (!completing) {
+                    setActiveLessonId(lessonId);
+                  }
+                }}
+              />
+
+              <div className="space-y-4">
+                {lessonError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border
+                               border-destructive/30
+                               bg-destructive/10 p-4
+                               text-destructive"
                   >
-                    Retry
-                  </button>
+                    {lessonError}
+
+                    {!activeLesson && (
+                      <button
+                        type="button"
+                        className="ml-3 underline"
+                        onClick={() => setRetry((n) => n + 1)}
+                      >
+                        Retry
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {lessonLoading ? (
+                  <LoadingSpinner message="Loading lesson..." />
+                ) : (
+                  <LessonContent
+                    key={activeLessonId}
+                    lesson={
+                      activeLesson
+                        ? {
+                            ...activeLesson,
+                            completed:
+                              lessons.find((l) => l.id === activeLessonId)
+                                ?.completed || activeLesson.completed,
+                          }
+                        : null
+                    }
+                    completing={completing}
+                    onComplete={handleComplete}
+                    onPrevious={handlePrevious}
+                    onNext={handleNext}
+                    hasPrevious={activeIndex > 0}
+                    hasNext={
+                      activeIndex >= 0 && activeIndex < lessons.length - 1
+                    }
+                  />
                 )}
               </div>
-            )}
+            </div>
+          )}
 
-            {lessonLoading ? (
-              <LoadingSpinner message="Loading lesson..." />
-            ) : (
-              <LessonContent
-                key={activeLessonId}
-                lesson={
-                  activeLesson
-                    ? {
-                        ...activeLesson,
-                        completed:
-                          lessons.find((l) => l.id === activeLessonId)
-                            ?.completed || activeLesson.completed,
-                      }
-                    : null
-                }
-                completing={completing}
-                onComplete={handleComplete}
-                onPrevious={handlePrevious}
-                onNext={handleNext}
-                hasPrevious={activeIndex > 0}
-                hasNext={activeIndex >= 0 && activeIndex < lessons.length - 1}
-              />
-            )}
-          </div>
-        </div>
+          {/* Course quizzes and assessments section */}
+
+          <CourseQuizzes courseId={courseId} />
+        </>
       )}
 
-      {/* Course quizzes and assessments section */}
+      {/* Discussions tab */}
 
-      <CourseQuizzes courseId={courseId} />
+      {activeTab === "discussion" && <CourseDiscussion courseId={courseId} />}
     </motion.div>
   );
 }

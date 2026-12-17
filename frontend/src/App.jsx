@@ -46,6 +46,13 @@ import MyProfile from "./pages/profile/MyProfile";
 import LearnerProfile from "./pages/profile/LearnerProfile";
 import EditProfile from "./pages/profile/EditProfile";
 
+// Community
+import CommunityFeed from "./pages/community/CommunityFeed";
+import CreatePost from "./pages/community/CreatePost";
+import EditPost from "./pages/community/EditPost";
+import PostDetails from "./pages/community/PostDetails";
+
+// Hooks
 import { useAuth } from "./hooks/useAuth";
 
 function HomeRedirect() {
@@ -110,6 +117,7 @@ export default function App() {
           },
         }}
       />
+
       <ConfirmProvider>
         <Routes>
           {/* Home */}
@@ -120,6 +128,7 @@ export default function App() {
 
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
+
             <Route path="/register" element={<Register />} />
           </Route>
 
@@ -219,6 +228,24 @@ export default function App() {
 
                 <Route path="/learners/:userId" element={<LearnerProfile />} />
               </Route>
+
+              {/* Community routes */}
+
+              <Route path="/community" element={<CommunityFeed />} />
+
+              <Route path="/community/posts/create" element={<CreatePost />} />
+
+              <Route
+                path="/community/posts/:postId"
+                element={<PostDetails />}
+              />
+
+              <Route
+                path="/community/posts/:postId/edit"
+                element={<EditPost />}
+              />
+
+              {/* Unauthorized */}
 
               <Route path="/unauthorized" element={<Unauthorized />} />
             </Route>
