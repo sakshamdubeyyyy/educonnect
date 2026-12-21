@@ -6,6 +6,7 @@ import {
   Compass,
   User,
   MessageSquare,
+  Users,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -56,5 +57,10 @@ export const studentNavigation = [
     label: "Community",
     path: "/community",
     icon: MessageSquare,
+  },
+  {
+    label: "Discover Learners",
+    path: "/community/discover",
+    icon: Users,
   },
 ];

@@ -52,6 +52,11 @@ import CreatePost from "./pages/community/CreatePost";
 import EditPost from "./pages/community/EditPost";
 import PostDetails from "./pages/community/PostDetails";
 
+// Learner discovery and follow relationships
+import DiscoverLearners from "./pages/community/DiscoverLearners";
+import FollowersPage from "./pages/community/FollowersPage";
+import FollowingPage from "./pages/community/FollowingPage";
+
 // Hooks
 import { useAuth } from "./hooks/useAuth";
 
@@ -243,6 +248,27 @@ export default function App() {
               <Route
                 path="/community/posts/:postId/edit"
                 element={<EditPost />}
+              />
+
+              {/* Learner discovery route */}
+
+              <Route
+                path="/community/discover"
+                element={<DiscoverLearners />}
+              />
+
+              {/* Followers route */}
+
+              <Route
+                path="/learners/:learnerId/followers"
+                element={<FollowersPage />}
+              />
+
+              {/* Following route */}
+
+              <Route
+                path="/learners/:learnerId/following"
+                element={<FollowingPage />}
               />
 
               {/* Unauthorized */}

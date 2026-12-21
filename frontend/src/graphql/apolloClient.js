@@ -5,14 +5,18 @@ import {
   ApolloLink,
   Observable,
 } from "@apollo/client";
+
 import { SetContextLink } from "@apollo/client/link/context";
 import { ErrorLink } from "@apollo/client/link/error";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
+
 import {
   getAccessToken,
   refreshAccessToken,
   clearAccessToken,
 } from "../api/axios";
+
+import { pagePagination } from "./pagination";
 
 // GraphQL HTTP endpoint
 const httpLink = new HttpLink({
@@ -92,7 +96,7 @@ const errorLink = new ErrorLink(({ error, operation, forward }) => {
   });
 });
 
-// Merge paginated discussion posts
+// Merge cursor-based paginated discussion posts
 function mergePostPages(existing, incoming, { args, readField }) {
   // Initial request or refetch replaces the existing page
   if (!args?.after || !existing) {
@@ -137,31 +141,48 @@ const cache = new InMemoryCache({
       keyFields: ["id"],
     },
 
+    // Learner discovery and follow relationships
+    LearnerSummary: {
+      keyFields: ["id"],
+    },
+
     // Discussion post normalization
     DiscussionPost: {
       keyFields: ["id"],
     },
 
+    // Discussion comment normalization
     DiscussionComment: {
       keyFields: ["id"],
     },
 
-    // Paginated discussion feeds
     Query: {
       fields: {
-        // Global discussion feed
+        // Existing global discussion feed
         posts: {
           keyArgs: false,
           merge: mergePostPages,
           read: readPostPage,
         },
 
-        // Course-specific discussion feed
+        // Existing course-specific discussion feed
         coursePosts: {
           keyArgs: ["courseId"],
           merge: mergePostPages,
           read: readPostPage,
         },
+
+        // Phase 12: Personalized feeds
+        personalizedFeed: pagePagination(["type"]),
+
+        // Phase 12: Learner discovery
+        discoverLearners: pagePagination(["search"]),
+
+        // Phase 12: Followers list
+        followers: pagePagination(["learnerId"]),
+
+        // Phase 12: Following list
+        following: pagePagination(["learnerId"]),
       },
     },
   },

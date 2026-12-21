@@ -1,39 +1,43 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@apollo/client/react";
 import { Plus } from "lucide-react";
-import { GET_POSTS } from "../../graphql/queries/post.queries";
+import { GET_PERSONALIZED_FEED } from "../../graphql/queries/feed.queries";
+import FeedTabs from "../../components/community/FeedTabs";
 import PostList from "../../components/community/PostList";
 
 const PAGE_SIZE = 10;
 
 export default function CommunityFeed() {
+  const [activeTab, setActiveTab] = useState("ALL");
   const { data, loading, error, fetchMore, networkStatus, refetch } = useQuery(
-    GET_POSTS,
+    GET_PERSONALIZED_FEED,
     {
       variables: {
-        first: PAGE_SIZE,
-        after: null,
+        type: activeTab,
+        offset: 0,
+        limit: PAGE_SIZE,
       },
       notifyOnNetworkStatusChange: true,
       fetchPolicy: "cache-and-network",
     },
   );
 
-  const posts = data?.posts?.nodes ?? [];
-  const pageInfo = data?.posts?.pageInfo;
-
+  const posts = data?.personalizedFeed?.items ?? [];
+  const hasMore = data?.personalizedFeed?.hasMore ?? false;
   const loadingMore = networkStatus === 3;
 
   async function handleLoadMore() {
-    if (!pageInfo?.hasNextPage || loadingMore) {
+    if (!hasMore || loadingMore || loading) {
       return;
     }
 
     try {
       await fetchMore({
         variables: {
-          first: PAGE_SIZE,
-          after: pageInfo.endCursor,
+          type: activeTab,
+          offset: posts.length,
+          limit: PAGE_SIZE,
         },
       });
     } catch (error) {
@@ -41,8 +45,14 @@ export default function CommunityFeed() {
     }
   }
 
+  function handleTabChange(tab) {
+    setActiveTab(tab);
+  }
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6 p-5">
+      {/* Community header */}
+
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Community</h1>
@@ -65,24 +75,92 @@ export default function CommunityFeed() {
         </Link>
       </div>
 
-      {loading && !data && <p>Loading discussions...</p>}
+      {/* Personalized feed tabs */}
+
+      <FeedTabs activeTab={activeTab} onChange={handleTabChange} />
+
+      {/* Loading state */}
+
+      {loading && posts.length === 0 && <p>Loading discussions...</p>}
+
+      {/* Error state */}
 
       {error && (
         <div className="space-y-2">
           <p className="text-red-500">{error.message}</p>
 
-          <button onClick={() => refetch()}>Try again</button>
+          <button
+            onClick={() => refetch()}
+            className="rounded-lg border px-4 py-2"
+          >
+            Try again
+          </button>
         </div>
       )}
 
-      {data && <PostList posts={posts} />}
+      {/* Empty feed state */}
 
-      {pageInfo?.hasNextPage && (
+      {!loading && !error && posts.length === 0 && (
+        <div className="space-y-3 rounded-xl border p-8 text-center">
+          <h2 className="font-semibold">No posts available</h2>
+
+          {activeTab === "FOLLOWING" ? (
+            <>
+              <p className="text-sm opacity-70">
+                Follow other learners to see their discussions in your
+                personalized feed.
+              </p>
+
+              <Link
+                to="/community/discover"
+                className="inline-block text-sm font-medium"
+                style={{
+                  color: "var(--lms-primary)",
+                }}
+              >
+                Discover learners to follow
+              </Link>
+            </>
+          ) : activeTab === "MY_COURSES" ? (
+            <>
+              <p className="text-sm opacity-70">
+                Discussions from your enrolled courses will appear here.
+              </p>
+
+              <Link
+                to="/courses"
+                className="inline-block text-sm font-medium"
+                style={{
+                  color: "var(--lms-primary)",
+                }}
+              >
+                Explore courses
+              </Link>
+            </>
+          ) : activeTab === "TRENDING" ? (
+            <p className="text-sm opacity-70">
+              There are no trending discussions at the moment.
+            </p>
+          ) : (
+            <p className="text-sm opacity-70">
+              Be the first to start a discussion.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Existing post list */}
+
+      {posts.length > 0 && <PostList posts={posts} />}
+
+      {/* Pagination */}
+
+      {hasMore && (
         <div className="flex justify-center">
           <button
             onClick={handleLoadMore}
-            disabled={loadingMore}
-            className="rounded-lg border px-5 py-2"
+            disabled={loadingMore || loading}
+            className="rounded-lg border px-5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loadingMore ? "Loading..." : "Load More Posts"}
           </button>

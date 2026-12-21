@@ -31,13 +31,9 @@ export default function MyProfile() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <h1 className="text-2xl font-bold">My Profile</h1>
-
       <ProfileHeader profile={profile} isOwnProfile />
-
-      <ProfileStats stats={profile.stats} />
-
+      <ProfileStats stats={profile.stats} userId={profile.userId} />
       <ProfileCompletion completion={profile.profileCompletion} />
-
       <ProfileAbout profile={profile} />
     </div>
   );
