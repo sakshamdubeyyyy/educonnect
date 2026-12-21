@@ -20,7 +20,9 @@ export const POST_FIELDS = gql`
 
     likeCount
     commentCount
+    isLiked
     isOwner
+
     createdAt
     updatedAt
   }

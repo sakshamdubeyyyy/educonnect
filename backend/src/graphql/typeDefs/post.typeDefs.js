@@ -22,6 +22,7 @@ export const postTypeDefs = `#graphql
 
     likeCount: Int!
     commentCount: Int!
+    isLiked: Boolean!
     isOwner: Boolean!
 
     createdAt: String!
@@ -55,6 +56,12 @@ export const postTypeDefs = `#graphql
     message: String!
   }
 
+  type PostLikePayload {
+    postId: ID!
+    likeCount: Int!
+    isLiked: Boolean!
+  }
+
   extend type Query {
     posts(
       first: Int = 10
@@ -83,5 +90,13 @@ export const postTypeDefs = `#graphql
     deletePost(
       id: ID!
     ): DeletePostPayload!
+
+    likePost(
+      postId: ID!
+    ): PostLikePayload!
+
+    unlikePost(
+      postId: ID!
+    ): PostLikePayload!
   }
 `;

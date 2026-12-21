@@ -142,6 +142,10 @@ const cache = new InMemoryCache({
       keyFields: ["id"],
     },
 
+    DiscussionComment: {
+      keyFields: ["id"],
+    },
+
     // Paginated discussion feeds
     Query: {
       fields: {

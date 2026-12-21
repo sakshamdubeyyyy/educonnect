@@ -238,9 +238,11 @@ model LearnerProfile {
 }
 
 model DiscussionPost {
-  id       String  @id @default(cuid())
-  authorId String
-  courseId String?
+  id           String  @id @default(cuid())
+  authorId     String
+  courseId     String?
+  commentCount Int     @default(0)
+  likeCount    Int     @default(0)
 
   title   String @db.VarChar(200)
   content String @db.Text
@@ -260,20 +262,24 @@ model DiscussionPost {
 }
 
 model DiscussionComment {
-  id       String @id @default(cuid())
+  id       String  @id @default(cuid())
+  content  String  @db.Text
   postId   String
   authorId String
-
-  content String @db.Text
+  parentId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  post   DiscussionPost @relation(fields: [postId], references: [id], onDelete: Cascade)
-  author User           @relation("DiscussionCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  post   DiscussionPost     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User               @relation("DiscussionCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  parent DiscussionComment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+
+  replies DiscussionComment[] @relation("CommentReplies")
 
   @@index([postId, createdAt])
   @@index([authorId])
+  @@index([parentId])
 }
 
 model PostLike {
